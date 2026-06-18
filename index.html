@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UX Writing — Reading & Vocabulary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16161e;
+    --slate:#2a2a3a;
+    --paper:#fbfbf7;
+    --surface:#ffffff;
+    --muted:#6a6a7c;
+    --line:#e7e7e0;
+    --hl:#ffe45c;          /* highlighter marker, from the tweet */
+    --hl-edge:#f5b700;
+    --blue:#2d6ff7;        /* UX-tool blue */
+    --blue-soft:#e9f0ff;
+    --green:#13a06f;
+    --green-soft:#e6f6ef;
+    --red:#e5484d;
+    --red-soft:#fdecec;
+    --display:'Space Grotesk',system-ui,sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--body);
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% -10%, #f3f0ff 0%, transparent 40%),
+      radial-gradient(circle at 90% 0%, #eef6ff 0%, transparent 38%),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+
+  /* ---------- shell ---------- */
+  .stage{
+    max-width:880px;
+    margin:0 auto;
+    padding:28px 22px 130px;
+    min-height:100%;
+  }
+  .slide{display:none;animation:rise .45s cubic-bezier(.2,.7,.2,1)}
+  .slide.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.slide{animation:none}}
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--blue);
+    display:flex;align-items:center;gap:.5rem;
+    margin-bottom:.7rem;
+  }
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--blue);display:inline-block}
+
+  h1{font-family:var(--display);font-weight:700;font-size:2.5rem;line-height:1.06;letter-spacing:-.02em}
+  h2{font-family:var(--display);font-weight:700;font-size:1.7rem;line-height:1.12;letter-spacing:-.01em;margin-bottom:.2rem}
+  .sub{color:var(--muted);font-size:1.02rem;margin-top:.6rem;max-width:60ch}
+
+  /* ---------- the highlighter signature ---------- */
+  .hl{
+    position:relative;
+    font-weight:600;
+    white-space:nowrap;
+    z-index:0;
+  }
+  .hl::after{
+    content:"";
+    position:absolute;
+    left:-2px;right:-2px;bottom:1px;
+    height:42%;
+    background:var(--hl);
+    border-radius:2px;
+    z-index:-1;
+    transform:scaleX(var(--sw,1));
+    transform-origin:left;
+  }
+
+  /* ---------- cards & layout ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px 24px;
+    box-shadow:0 1px 0 rgba(20,20,30,.02), 0 14px 40px -28px rgba(20,20,30,.35);
+  }
+  .stack>*+*{margin-top:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+
+  .lead{font-size:.95rem;font-weight:600;color:var(--slate);margin-bottom:2px}
+
+  /* tweet reading reference */
+  .tweet{
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 20px;
+    background:#fff;
+  }
+  .tweet .who{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .tweet .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2d6ff7,#7aa6ff);flex:none}
+  .tweet .name{font-weight:700;font-size:.95rem;font-family:var(--display)}
+  .tweet .handle{color:var(--muted);font-size:.82rem}
+  .tweet p{margin:.55rem 0;font-size:1rem;color:#222}
+
+  /* tip / repetition / speak chips */
+  .tip,.rep,.say{
+    font-size:.86rem;border-radius:10px;padding:10px 13px;display:flex;gap:.5rem;align-items:flex-start;line-height:1.4;
+  }
+  .tip{background:#fffbe8;border:1px solid #f3e6a8;color:#6b5800}
+  .rep{background:var(--blue-soft);border:1px solid #cfe0ff;color:#173a8a}
+  .say{background:#f4f0ff;border:1px solid #e1d8ff;color:#4a2f9e}
+  .tip b,.rep b,.say b{font-weight:700}
+
+  /* ---------- interactive ---------- */
+  .q{padding:14px 0;border-bottom:1px dashed var(--line)}
+  .q:last-child{border-bottom:none}
+  .qtext{font-weight:500;margin-bottom:10px}
+  .qtext .num{font-family:var(--mono);color:var(--blue);font-size:.85rem;margin-right:.5rem}
+
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{
+    font-family:var(--body);font-size:.92rem;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);
+    padding:9px 15px;border-radius:999px;cursor:pointer;transition:.15s;
+  }
+  .opt:hover{border-color:var(--blue);background:var(--blue-soft)}
+  .opt.correct{border-color:var(--green);background:var(--green-soft);color:#0b6b48;font-weight:600}
+  .opt.wrong{border-color:var(--red);background:var(--red-soft);color:#a3262a}
+  .opt.locked{pointer-events:none;opacity:.55}
+  .opt.locked.correct,.opt.locked.wrong{opacity:1}
+
+  select.gap{
+    font-family:var(--mono);font-size:.9rem;
+    border:1.5px solid var(--blue);border-radius:8px;padding:5px 8px;background:var(--blue-soft);color:var(--ink);
+    margin:0 3px;
+  }
+  select.gap.ok{border-color:var(--green);background:var(--green-soft)}
+  select.gap.no{border-color:var(--red);background:var(--red-soft)}
+
+  .fb{font-size:.85rem;margin-top:9px;display:none;font-weight:500}
+  .fb.show{display:block}
+  .fb.good{color:var(--green)}
+  .fb.bad{color:var(--red)}
+
+  .btn{
+    font-family:var(--body);font-weight:600;font-size:.9rem;
+    border:none;border-radius:10px;padding:10px 18px;cursor:pointer;transition:.15s;
+  }
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-primary:hover{background:var(--blue)}
+  .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--slate)}
+  .btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+  .actions{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+  .score{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+
+  ul.clean{list-style:none}
+  ul.clean li{padding:7px 0 7px 26px;position:relative;font-size:.98rem}
+  ul.clean li::before{content:"›";position:absolute;left:6px;color:var(--blue);font-weight:700}
+
+  .vocabline{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+  .vocabline .def{color:var(--muted);font-size:.92rem}
+
+  /* check-in result */
+  .result{display:none;text-align:center;padding:14px 0}
+  .result.show{display:block}
+  .result .big{font-family:var(--display);font-weight:700;font-size:2.6rem}
+  .result .msg{color:var(--muted);margin-top:4px}
+
+  /* ---------- nav ---------- */
+  .nav{
+    position:fixed;left:0;right:0;bottom:0;
+    background:rgba(251,251,247,.86);backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    padding:12px max(22px,calc(50% - 440px + 22px));
+    display:flex;align-items:center;gap:14px;
+  }
+  .progress{flex:1;height:5px;background:var(--line);border-radius:99px;overflow:hidden}
+  .progress span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#7aa6ff);width:0;transition:width .4s}
+  .count{font-family:var(--mono);font-size:.8rem;color:var(--muted);min-width:48px;text-align:center}
+  .nav .btn{padding:9px 16px}
+  .nav .btn:disabled{opacity:.35;cursor:default}
+
+  .objtag{font-family:var(--mono);font-size:.72rem;color:var(--blue);background:var(--blue-soft);padding:3px 9px;border-radius:999px;display:inline-block}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- 1 · COVER -->
+  <section class="slide active">
+    <div class="eyebrow">Dev English Pro · Self-study lesson</div>
+    <h1>UX&nbsp;Writing:<br>the words that <span class="hl">go unnoticed</span></h1>
+    <p class="sub">A self-paced reading &amp; vocabulary lesson built around a short tweet. Watch the recording, then work through each activity on your own — tap the answers and the lesson checks them for you.</p>
+    <div class="meta">
+      <span class="objtag">🎯 Read a short tech opinion text</span>
+      <span class="objtag">🎯 Use 4 key words in context</span>
+      <span class="objtag">🎯 Form your own opinion</span>
+    </div>
+    <div class="card stack" style="margin-top:22px">
+      <div class="lead">How to use this lesson</div>
+      <ul class="clean">
+        <li>Go at your own pace — use <b>Next →</b> / <b>← Back</b> or the arrow keys.</li>
+        <li>Warm-up — read the tweet and think about the questions.</li>
+        <li>Vocabulary recap — match the 4 words.</li>
+        <li>Reading — True/False &amp; comprehension questions.</li>
+        <li>Vocabulary in use — fill the gaps (dev context).</li>
+        <li><b>Comprehension check-in</b> — quick interactive quiz to see what stuck.</li>
+        <li>Speaking — record your own opinion.</li>
+      </ul>
+      <div class="tip"><span>💡</span><div><b>Tip:</b> there's no rush. Replay any part of the recording and redo any activity as many times as you want.</div></div>
+    </div>
+  </section>
+
+  <!-- 2 · WARM-UP (self-study) -->
+  <section class="slide">
+    <div class="eyebrow">Warm-up · Think for yourself</div>
+    <h2>Read the tweet. Answer the questions.</h2>
+    <p class="sub">Read it once, then pause the recording and think about each question before you continue.</p>
+    <div class="card stack" style="margin-top:18px">
+      <div class="tweet">
+        <div class="who"><span class="av"></span><div><div class="name">Clement Mihailescu</div><div class="handle">@clemmihai</div></div></div>
+        <p>UX writers are <span class="hl">underappreciated</span>.</p>
+        <p>UX writing — all the text on the websites you interact with every day — is <span class="hl">critical to</span> a product's quality.</p>
+        <p>Good UX writing usually <span class="hl">goes unnoticed</span>, because the user's experience is <span class="hl">seamless</span>.</p>
+        <p>Bad UX writing leads to frustration and resentment.</p>
+      </div>
+      <div class="lead">Think about these questions</div>
+      <ul class="clean">
+        <li>What do you think UX writers do?</li>
+        <li>Do you agree with the tweet?</li>
+        <li>Where have you seen good (or bad) UX writing in apps you use?</li>
+      </ul>
+      <div class="rep"><span>🔁</span><div><b>Say it aloud:</b> read the tweet out loud once. Then answer each question in one full sentence — <i>“I (dis)agree because…”</i></div></div>
+      <div class="tip"><span>💡</span><div><b>Tip:</b> don't worry about perfect answers. The goal is to start thinking about the topic before we look at the words.</div></div>
+    </div>
+  </section>
+
+  <!-- 3 · VOCABULARY RECAP (matching) -->
+  <section class="slide">
+    <div class="eyebrow">Vocabulary · Matching</div>
+    <h2>Match each word to its meaning</h2>
+    <p class="sub">These four came up in the tweet. Choose the correct definition, then check.</p>
+    <div class="card stack" style="margin-top:18px" id="match-card">
+      <div class="q">
+        <div class="qtext"><span class="num">01</span> <span class="hl">underappreciated</span></div>
+        <div class="opts" data-key="a">
+          <button class="opt" data-correct="1">not appreciated enough</button>
+          <button class="opt">perfect and smooth</button>
+          <button class="opt">extremely important</button>
+        </div>
+      </div>
+      <div class="q">
+        <div class="qtext"><span class="num">02</span> to <span class="hl">be critical to</span> something</div>
+        <div class="opts" data-key="b">
+          <button class="opt">to fail to attract attention</button>
+          <button class="opt" data-correct="1">extremely important to its success</button>
+          <button class="opt">not appreciated enough</button>
+        </div>
+      </div>
+      <div class="q">
+        <div class="qtext"><span class="num">03</span> to <span class="hl">go unnoticed</span></div>
+        <div class="opts" data-key="c">
+          <button class="opt" data-correct="1">to fail to attract any attention</button>
+          <button class="opt">to lead to frustration</button>
+          <button class="opt">perfect and smooth</button>
+        </div>
+      </div>
+      <div class="q">
+        <div class="qtext"><span class="num">04</span> <span class="hl">seamless</span></div>
+        <div class="opts" data-key="d">
+          <button class="opt">extremely important</button>
+          <button class="opt" data-correct="1">perfect, with no problems; smooth</button>
+          <button class="opt">not appreciated enough</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="checkMatch()">Check answers</button>
+        <button class="btn btn-ghost" onclick="resetMatch()">Try again</button>
+        <span class="score" id="match-score"></span>
+      </div>
+      <div class="rep"><span>🔁</span><div><b>Drill:</b> say each word 3 times, then make one true sentence about your job using it.</div></div>
+    </div>
+  </section>
+
+  <!-- 4 · READING: the tweet text + True/False -->
+  <section class="slide">
+    <div class="eyebrow">Reading · True / False</div>
+    <h2>Read closely, then decide</h2>
+    <p class="sub">Use the text below to answer. Tap True or False — you'll get instant feedback.</p>
+    <div class="card stack" style="margin-top:18px">
+      <div class="tweet">
+        <div class="who"><span class="av"></span><div><div class="name">Clement Mihailescu</div><div class="handle">@clemmihai</div></div></div>
+        <p>UX writers are <span class="hl">underappreciated</span>.</p>
+        <p>UX writing — all the text on the websites you interact with every day — is <span class="hl">critical to</span> a product's quality.</p>
+        <p>Good UX writing usually <span class="hl">goes unnoticed</span>, because the user's experience is <span class="hl">seamless</span>.</p>
+        <p>Bad UX writing leads to frustration and resentment.</p>
+      </div>
+
+      <div id="tf-card">
+        <div class="q">
+          <div class="qtext"><span class="num">01</span> The tweet says UX writers receive a lot of appreciation.</div>
+          <div class="opts" data-tf="1"><button class="opt">True</button><button class="opt" data-correct="1">False</button></div>
+          <div class="fb">They are <b>underappreciated</b> — not appreciated enough.</div>
+        </div>
+        <div class="q">
+          <div class="qtext"><span class="num">02</span> UX writing includes all the text on the websites you use every day.</div>
+          <div class="opts" data-tf="1"><button class="opt" data-correct="1">True</button><button class="opt">False</button></div>
+          <div class="fb">Correct — that's exactly how the tweet defines it.</div>
+        </div>
+        <div class="q">
+          <div class="qtext"><span class="num">03</span> Good UX writing is usually very noticeable to the user.</div>
+          <div class="opts" data-tf="1"><button class="opt">True</button><button class="opt" data-correct="1">False</button></div>
+          <div class="fb">It <b>goes unnoticed</b> because the experience feels <b>seamless</b>.</div>
+        </div>
+        <div class="q">
+          <div class="qtext"><span class="num">04</span> Bad UX writing can make users frustrated.</div>
+          <div class="opts" data-tf="1"><button class="opt" data-correct="1">True</button><button class="opt">False</button></div>
+          <div class="fb">Yes — it leads to frustration and resentment.</div>
+        </div>
+        <div class="q">
+          <div class="qtext"><span class="num">05</span> The tweet argues UX writing doesn't really affect product quality.</div>
+          <div class="opts" data-tf="1"><button class="opt">True</button><button class="opt" data-correct="1">False</button></div>
+          <div class="fb">The opposite — it's <b>critical to</b> a product's quality.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · READING comprehension (MCQ) -->
+  <section class="slide">
+    <div class="eyebrow">Reading · Comprehension</div>
+    <h2>Answer the questions</h2>
+    <p class="sub">Choose the best answer based on what the tweet actually says.</p>
+    <div class="card stack" style="margin-top:18px" id="mcq-card">
+      <div class="q">
+        <div class="qtext"><span class="num">01</span> According to the tweet, what <i>is</i> UX writing?</div>
+        <div class="opts mcq"><button class="opt" data-correct="1">All the text on the websites you interact with</button><button class="opt">The visual design of an app</button><button class="opt">The code behind a website</button></div>
+        <div class="fb"></div>
+      </div>
+      <div class="q">
+        <div class="qtext"><span class="num">02</span> Why does good UX writing go unnoticed?</div>
+        <div class="opts mcq"><button class="opt">Because nobody reads it</button><button class="opt" data-correct="1">Because the user's experience is seamless</button><button class="opt">Because writers hide it on purpose</button></div>
+        <div class="fb"></div>
+      </div>
+      <div class="q">
+        <div class="qtext"><span class="num">03</span> What does <i>bad</i> UX writing lead to?</div>
+        <div class="opts mcq"><button class="opt">Faster downloads</button><button class="opt">More appreciation</button><button class="opt" data-correct="1">Frustration and resentment</button></div>
+        <div class="fb"></div>
+      </div>
+      <div class="q">
+        <div class="qtext"><span class="num">04</span> What is the writer's main opinion?</div>
+        <div class="opts mcq"><button class="opt">UX writing is unnecessary</button><button class="opt" data-correct="1">UX writers deserve more recognition</button><button class="opt">Only designers matter for quality</button></div>
+        <div class="fb"></div>
+      </div>
+      <div class="rep"><span>🔁</span><div><b>Repeat &amp; answer:</b> ask your partner each question out loud; they answer with a full sentence.</div></div>
+    </div>
+  </section>
+
+  <!-- 6 · VOCABULARY IN USE (fill gaps) -->
+  <section class="slide">
+    <div class="eyebrow">Vocabulary · In use</div>
+    <h2>Complete the sentences</h2>
+    <p class="sub">Same four words, now in a developer's everyday context. Pick the right one for each gap.</p>
+    <div class="card stack" style="margin-top:18px" id="gap-card">
+      <div class="q">
+        <p class="qtext"><span class="num">01</span> The onboarding flow was so
+          <select class="gap" data-ans="seamless"><option value="">— choose —</option><option>seamless</option><option>underappreciated</option><option>critical to</option><option>unnoticed</option></select>
+          that new users finished setup without a single question.</p>
+      </div>
+      <div class="q">
+        <p class="qtext"><span class="num">02</span> Clear error messages are
+          <select class="gap" data-ans="critical to"><option value="">— choose —</option><option>seamless</option><option>underappreciated</option><option>critical to</option><option>unnoticed</option></select>
+          the success of any app.</p>
+      </div>
+      <div class="q">
+        <p class="qtext"><span class="num">03</span> QA testers are often
+          <select class="gap" data-ans="underappreciated"><option value="">— choose —</option><option>seamless</option><option>underappreciated</option><option>critical to</option><option>unnoticed</option></select>;
+          their work prevents bugs nobody ever sees.</p>
+      </div>
+      <div class="q">
+        <p class="qtext"><span class="num">04</span> When the interface just works, the microcopy goes
+          <select class="gap" data-ans="unnoticed"><option value="">— choose —</option><option>seamless</option><option>underappreciated</option><option>critical to</option><option>unnoticed</option></select>
+          — and that's a good thing.</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="checkGaps()">Check answers</button>
+        <button class="btn btn-ghost" onclick="resetGaps()">Clear</button>
+        <span class="score" id="gap-score"></span>
+      </div>
+      <div class="tip"><span>💡</span><div><b>Consejo:</b> ojo con la colocación <span class="hl">critical&nbsp;to</span> (+ noun) y <span class="hl">go&nbsp;unnoticed</span> (verb <i>go</i> + adjective). No se mezclan.</div></div>
+    </div>
+  </section>
+
+  <!-- 7 · COMPREHENSION CHECK-IN -->
+  <section class="slide">
+    <div class="eyebrow">Check-in · Quick quiz</div>
+    <h2>Comprehension check-in</h2>
+    <p class="sub">Five quick questions mixing reading + vocabulary. One tap each — your score updates live.</p>
+    <div class="card stack" style="margin-top:18px">
+      <div id="ci-body">
+        <div class="q" data-ci>
+          <div class="qtext"><span class="num">01</span> A word meaning <i>not appreciated enough</i>:</div>
+          <div class="opts ci"><button class="opt">seamless</button><button class="opt" data-correct="1">underappreciated</button><button class="opt">critical</button></div>
+        </div>
+        <div class="q" data-ci>
+          <div class="qtext"><span class="num">02</span> Good UX writing goes unnoticed because the experience is…</div>
+          <div class="opts ci"><button class="opt" data-correct="1">seamless</button><button class="opt">frustrating</button><button class="opt">noticeable</button></div>
+        </div>
+        <div class="q" data-ci>
+          <div class="qtext"><span class="num">03</span> “go unnoticed” means…</div>
+          <div class="opts ci"><button class="opt">to be very important</button><button class="opt" data-correct="1">to attract no attention</button><button class="opt">to be perfect</button></div>
+        </div>
+        <div class="q" data-ci>
+          <div class="qtext"><span class="num">04</span> Bad UX writing leads to…</div>
+          <div class="opts ci"><button class="opt">recognition</button><button class="opt">seamless setup</button><button class="opt" data-correct="1">frustration and resentment</button></div>
+        </div>
+        <div class="q" data-ci>
+          <div class="qtext"><span class="num">05</span> Pick the correct collocation:</div>
+          <div class="opts ci"><button class="opt">critical of a product's quality</button><button class="opt" data-correct="1">critical to a product's quality</button><button class="opt">critical with a product's quality</button></div>
+        </div>
+      </div>
+      <div class="actions"><span class="score" id="ci-live">Answered 0 / 5</span></div>
+      <div class="result" id="ci-result">
+        <div class="big" id="ci-big">0 / 5</div>
+        <div class="msg" id="ci-msg"></div>
+        <div class="actions" style="justify-content:center"><button class="btn btn-ghost" onclick="resetCI()">Reset check-in</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · SPEAKING -->
+  <section class="slide">
+    <div class="eyebrow">Speaking · Your opinion</div>
+    <h2>Now it's your turn</h2>
+    <p class="sub">Reuse today's words to talk about your own work.</p>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card stack">
+        <div class="lead">Discuss in pairs</div>
+        <ul class="clean">
+          <li>Which app you use has the most <span class="hl">seamless</span> experience? Why?</li>
+          <li>Which role on your team is <span class="hl">underappreciated</span>?</li>
+          <li>What is <span class="hl">critical to</span> the quality of your product?</li>
+        </ul>
+      </div>
+      <div class="card stack">
+        <div class="lead">Sentence starters</div>
+        <ul class="clean">
+          <li>“For me, … is critical to …”</li>
+          <li>“I think … is underappreciated because …”</li>
+          <li>“The experience felt seamless when …”</li>
+        </ul>
+        <div class="say"><span>🗣️</span><div><b>Output:</b> each student writes one tweet-style sentence and reads it aloud.</div></div>
+      </div>
+    </div>
+    <div class="card stack" style="margin-top:14px">
+      <div class="lead">Wrap-up — say it back</div>
+      <div class="rep"><span>🔁</span><div><b>Exit drill:</b> close the slides and say the 4 words + one meaning each from memory. Then we're done.</div></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="btn btn-ghost" id="prev" onclick="go(-1)">← Back</button>
+  <div class="progress"><span id="bar"></span></div>
+  <span class="count" id="count">1 / 8</span>
+  <button class="btn btn-primary" id="next" onclick="go(1)">Next →</button>
+</div>
+
+<script>
+  /* ---------- navigation ---------- */
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  function render(){
+    slides.forEach((s,n)=>s.classList.toggle('active',n===i));
+    document.getElementById('count').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+    document.getElementById('prev').disabled=i===0;
+    document.getElementById('next').disabled=i===slides.length-1;
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function go(d){i=Math.min(slides.length-1,Math.max(0,i+d));render();}
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight')go(1);
+    if(e.key==='ArrowLeft')go(-1);
+  });
+  render();
+
+  /* ---------- matching ---------- */
+  function checkMatch(){
+    let n=0,t=0;
+    document.querySelectorAll('#match-card .opts').forEach(g=>{
+      t++;
+      const chosen=g.querySelector('.opt.sel');
+      g.querySelectorAll('.opt').forEach(o=>o.classList.add('locked'));
+      g.querySelectorAll('.opt').forEach(o=>{
+        if(o.dataset.correct)o.classList.add('correct');
+      });
+      if(chosen){
+        if(chosen.dataset.correct){n++;}
+        else chosen.classList.add('wrong');
+      }
+    });
+    document.getElementById('match-score').textContent=n+' / '+t+' correct';
+  }
+  function resetMatch(){
+    document.querySelectorAll('#match-card .opt').forEach(o=>o.classList.remove('sel','correct','wrong','locked'));
+    document.getElementById('match-score').textContent='';
+  }
+  document.querySelectorAll('#match-card .opts').forEach(g=>{
+    g.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+      g.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+      o.classList.add('sel');o.style.borderColor='var(--blue)';
+      g.querySelectorAll('.opt').forEach(x=>{if(x!==o)x.style.borderColor='';});
+    }));
+  });
+
+  /* ---------- True/False ---------- */
+  document.querySelectorAll('#tf-card .q').forEach(q=>{
+    const fb=q.querySelector('.fb');
+    q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+      q.querySelectorAll('.opt').forEach(x=>x.classList.add('locked'));
+      q.querySelector('.opt[data-correct]').classList.add('correct');
+      if(!o.dataset.correct)o.classList.add('wrong');
+      fb.classList.add('show', o.dataset.correct?'good':'bad');
+    }));
+  });
+
+  /* ---------- MCQ comprehension ---------- */
+  document.querySelectorAll('#mcq-card .q').forEach(q=>{
+    const fb=q.querySelector('.fb');
+    q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+      q.querySelectorAll('.opt').forEach(x=>x.classList.add('locked'));
+      q.querySelector('.opt[data-correct]').classList.add('correct');
+      if(!o.dataset.correct){o.classList.add('wrong');fb.textContent='Not quite — check the highlighted answer.';fb.className='fb show bad';}
+      else{fb.textContent='Exactly right.';fb.className='fb show good';}
+    }));
+  });
+
+  /* ---------- gap fill ---------- */
+  function checkGaps(){
+    let n=0,t=0;
+    document.querySelectorAll('#gap-card .gap').forEach(s=>{
+      t++;s.classList.remove('ok','no');
+      if(s.value===s.dataset.ans){s.classList.add('ok');n++;}
+      else s.classList.add('no');
+    });
+    document.getElementById('gap-score').textContent=n+' / '+t+' correct';
+  }
+  function resetGaps(){
+    document.querySelectorAll('#gap-card .gap').forEach(s=>{s.value='';s.classList.remove('ok','no');});
+    document.getElementById('gap-score').textContent='';
+  }
+
+  /* ---------- check-in ---------- */
+  function tallyCI(){
+    const qs=[...document.querySelectorAll('[data-ci]')];
+    const answered=qs.filter(q=>q.querySelector('.opt.locked')).length;
+    const score=qs.filter(q=>q.querySelector('.opt.sel-correct')).length;
+    document.getElementById('ci-live').textContent='Answered '+answered+' / '+qs.length;
+    if(answered===qs.length){
+      const r=document.getElementById('ci-result');r.classList.add('show');
+      document.getElementById('ci-big').textContent=score+' / '+qs.length;
+      const msg=score===5?'Seamless. 🎯 You nailed it.':score>=3?'Solid — review the missed ones together.':'Let’s reread the tweet and try again.';
+      document.getElementById('ci-msg').textContent=msg;
+    }
+  }
+  document.querySelectorAll('[data-ci]').forEach(q=>{
+    q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+      if(q.querySelector('.opt.locked'))return;
+      q.querySelectorAll('.opt').forEach(x=>x.classList.add('locked'));
+      q.querySelector('.opt[data-correct]').classList.add('correct');
+      if(o.dataset.correct)o.classList.add('sel-correct');else o.classList.add('wrong');
+      tallyCI();
+    }));
+  });
+  function resetCI(){
+    document.querySelectorAll('[data-ci] .opt').forEach(o=>o.classList.remove('locked','correct','wrong','sel-correct'));
+    document.getElementById('ci-result').classList.remove('show');
+    document.getElementById('ci-live').textContent='Answered 0 / 5';
+  }
+</script>
+</body>
+</html>
